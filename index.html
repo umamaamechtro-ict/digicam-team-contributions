@@ -1,1 +1,173 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DigiCam | Photo Studio</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #10131c;
+    color: white;
+}
+
+header {
+    padding: 22px 7%;
+    background: #191e2b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #8ec5ff;
+}
+
+main {
+    padding: 35px 7%;
+}
+
+h1 {
+    font-size: 34px;
+}
+
+.subtitle {
+    color: #aab2c4;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.photo {
+    background: #202638;
+    border-radius: 12px;
+    overflow: hidden;
+    padding-bottom: 15px;
+}
+
+.photo img {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    background: #080b12;
+}
+
+.photo p {
+    padding: 0 12px;
+    overflow-wrap: anywhere;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    margin: 3px;
+    cursor: pointer;
+    background: #4d9cff;
+    color: white;
+}
+
+button:hover {
+    background: #2678d7;
+}
+
+.empty {
+    color: #aab2c4;
+    margin-top: 30px;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #8c95a8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">📷 DigiCam</div>
+    <div>PHOTO STUDIO</div>
+</header>
+
+<main>
+    <h1>Your Photo Gallery</h1>
+    <p class="subtitle">
+        Your ESP32-CAM photos, collected in one place.
+    </p>
+
+    <div id="gallery" class="gallery"></div>
+    <p id="empty" class="empty">Loading your photos...</p>
+</main>
+
+<footer>
+    DigiCam | Your personal camera studio
+</footer>
+
+<script>
+async function loadPhotos() {
+    const gallery = document.getElementById("gallery");
+    const empty = document.getElementById("empty");
+
+    try {
+        const response = await fetch("/photos");
+        const photos = await response.json();
+
+        gallery.innerHTML = "";
+
+        if (photos.length === 0) {
+            empty.textContent = "No photos yet. Capture a photo with your DigiCam!";
+            return;
+        }
+
+        empty.textContent = "";
+
+        photos.forEach(photo => {
+            const card = document.createElement("div");
+            card.className = "photo";
+
+            const img = document.createElement("img");
+            img.src = "/photo/" + encodeURIComponent(photo);
+            img.alt = photo;
+
+            const name = document.createElement("p");
+            name.textContent = photo;
+
+            const download = document.createElement("button");
+            download.textContent = "Download";
+            download.onclick = () => {
+                window.location.href =
+                    "/download/" + encodeURIComponent(photo);
+            };
+
+            card.appendChild(img);
+            card.appendChild(name);
+            card.appendChild(download);
+            gallery.appendChild(card);
+        });
+
+    } catch (error) {
+        empty.textContent = "Could not load photos. Check your Flask server.";
+    }
+}
+
+loadPhotos();
+setInterval(loadPhotos, 5000);
+</script>
+
+</body>
+</html>
